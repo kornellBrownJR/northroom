@@ -599,6 +599,26 @@ button {
   flex-direction: column;
 }
 
+.drawer-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  padding: 0.45rem 0.75rem;
+  background: rgba(16, 22, 18, 0.78);
+  border: 1px solid rgba(198, 207, 199, 0.28);
+  color: var(--mist);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.drawer-close:hover {
+  border-color: var(--brass);
+  color: var(--brass-bright);
+}
+
 .drawer-media {
   aspect-ratio: 4 / 3;
   background: #0c100e;

@@ -379,6 +379,14 @@ function App() {
               exit={reduceMotion ? undefined : { x: '100%' }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
+              <button
+                type="button"
+                className="drawer-close"
+                aria-label="Close product details"
+                onClick={() => setSelected(null)}
+              >
+                Close
+              </button>
               <div className="drawer-media">
                 <ProductImage
                   src={selected.image}
