@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// Project Pages URL: https://kornellbrownjr.github.io/northroom/
 export default defineConfig({
   plugins: [react()],
+  base: '/northroom/',
 })

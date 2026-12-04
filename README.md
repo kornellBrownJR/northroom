@@ -2,6 +2,8 @@
 
 Curated Amazon affiliate storefront. Visitors browse editorial picks here and buy on Amazon. With an [Amazon Associates](https://affiliate-program.amazon.com/) tracking ID, qualifying purchases earn commission.
 
+**Live site:** https://kornellbrownjr.github.io/northroom/
+
 ## Develop
 
 ```bash
@@ -22,9 +24,11 @@ Without a tag, links still open the product page but do not earn referral credit
 - Edit the catalog in `src/data/products.ts` (ASINs, copy, images, categories).
 - Brand and layout live in `src/App.tsx` and `src/index.css`.
 
-## Build
+## Build & deploy
 
 ```bash
 npm run build
 npm run preview
 ```
+
+Pushes to `main` deploy automatically to GitHub Pages via `.github/workflows/pages.yml`.

@@ -285,11 +285,55 @@ button {
     linear-gradient(180deg, #141c17 0%, var(--forest) 45%, #162019 100%);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.shop-controls {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.search input {
+  width: min(100%, 28rem);
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(198, 207, 199, 0.22);
+  background: rgba(16, 22, 18, 0.45);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.search input::placeholder {
+  color: var(--leaf);
+}
+
+.search input:focus {
+  border-color: rgba(184, 149, 108, 0.65);
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-bottom: 2rem;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 2rem 0 1rem;
+  color: var(--fog);
+  font-size: 0.98rem;
 }
 
 .filter-chip {
@@ -365,12 +409,21 @@ button {
   text-transform: uppercase;
 }
 
+.product-hit {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+}
+
 .product-body {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   flex: 1;
-  padding: 1.15rem 1.2rem 1.3rem;
+  padding: 1.15rem 1.2rem 0.35rem;
 }
 
 .product-name {
@@ -395,7 +448,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  padding: 0.75rem 1.2rem 1.3rem;
 }
 
 .product-price {
@@ -514,6 +567,74 @@ button {
   width: 0.45rem;
   height: 0.45rem;
   background: var(--brass);
+}
+
+/* ——— Drawer ——— */
+.drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  justify-items: end;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 14, 12, 0.62);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.drawer {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 440px);
+  height: 100%;
+  overflow: auto;
+  background: linear-gradient(180deg, #18241d 0%, #121916 100%);
+  border-left: 1px solid rgba(198, 207, 199, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-media {
+  aspect-ratio: 4 / 3;
+  background: #0c100e;
+}
+
+.drawer-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drawer-body {
+  padding: 1.5rem 1.35rem 2rem;
+}
+
+.drawer-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--white);
+}
+
+.drawer-copy {
+  margin: 0 0 1rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--fog);
+}
+
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
 }
 
 /* ——— Footer ——— */

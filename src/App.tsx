@@ -1,6 +1,11 @@
-import { useMemo, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { categories, products, type Category } from './data/products'
+import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import {
+  categories,
+  products,
+  type Category,
+  type Product,
+} from './data/products'
 import { amazonProductUrl } from './lib/amazon'
 
 const fadeUp = {
@@ -8,17 +13,72 @@ const fadeUp = {
   show: { opacity: 1, y: 0 },
 }
 
+const PLACEHOLDER =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675"><rect fill="#0c100e" width="900" height="675"/><text x="50%" y="50%" fill="#6f8a76" font-family="Georgia,serif" font-size="28" text-anchor="middle" dominant-baseline="middle">Northroom</text></svg>`,
+  )
+
+function ProductImage({
+  src,
+  alt,
+  width,
+  height,
+  className,
+}: {
+  src: string
+  alt: string
+  width: number
+  height: number
+  className?: string
+}) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <img
+      className={className}
+      src={failed ? PLACEHOLDER : src}
+      alt={alt}
+      loading="lazy"
+      width={width}
+      height={height}
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
 function App() {
   const [filter, setFilter] = useState<Category>('all')
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<Product | null>(null)
   const reduceMotion = useReducedMotion()
 
-  const visible = useMemo(
-    () =>
-      filter === 'all'
-        ? products
-        : products.filter((product) => product.category === filter),
-    [filter],
-  )
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return products.filter((product) => {
+      const inCategory = filter === 'all' || product.category === filter
+      if (!inCategory) return false
+      if (!q) return true
+      return (
+        product.name.toLowerCase().includes(q) ||
+        product.blurb.toLowerCase().includes(q) ||
+        product.category.includes(q)
+      )
+    })
+  }, [filter, query])
+
+  useEffect(() => {
+    if (!selected) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [selected])
 
   const motionProps = reduceMotion
     ? {}
@@ -107,53 +167,78 @@ function App() {
             </p>
           </motion.div>
 
-          <div className="filters" role="group" aria-label="Filter by category">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                className="filter-chip"
-                aria-pressed={filter === category.id}
-                onClick={() => setFilter(category.id)}
-              >
-                {category.label}
-              </button>
-            ))}
+          <div className="shop-controls">
+            <label className="search">
+              <span className="sr-only">Search products</span>
+              <input
+                type="search"
+                placeholder="Search the edit…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+
+            <div className="filters" role="group" aria-label="Filter by category">
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  className="filter-chip"
+                  aria-pressed={filter === category.id}
+                  onClick={() => setFilter(category.id)}
+                >
+                  {category.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="product-grid">
-            {visible.map((product, index) => (
-              <motion.article
-                key={product.id}
-                className="product"
-                {...(reduceMotion
-                  ? {}
-                  : {
-                      initial: { opacity: 0, y: 22 },
-                      whileInView: { opacity: 1, y: 0 },
-                      viewport: { once: true, amount: 0.15 },
-                      transition: {
-                        duration: 0.45,
-                        delay: Math.min(index * 0.04, 0.28),
-                        ease: [0.22, 1, 0.36, 1],
-                      },
-                    })}
-              >
-                <div className="product-media">
-                  <img
-                    src={product.image}
-                    alt={product.imageAlt}
-                    loading="lazy"
-                    width={900}
-                    height={675}
-                  />
-                  {product.badge ? (
-                    <span className="product-badge">{product.badge}</span>
-                  ) : null}
-                </div>
-                <div className="product-body">
-                  <h3 className="product-name">{product.name}</h3>
-                  <p className="product-blurb">{product.blurb}</p>
+          {visible.length === 0 ? (
+            <p className="empty-state" role="status">
+              No picks match that search. Try another word or clear the filter.
+            </p>
+          ) : (
+            <div className="product-grid">
+              {visible.map((product, index) => (
+                <motion.article
+                  key={product.id}
+                  className="product"
+                  {...(reduceMotion
+                    ? {}
+                    : {
+                        initial: { opacity: 0, y: 22 },
+                        whileInView: { opacity: 1, y: 0 },
+                        viewport: { once: true, amount: 0.15 },
+                        transition: {
+                          duration: 0.45,
+                          delay: Math.min(index * 0.04, 0.28),
+                          ease: [0.22, 1, 0.36, 1],
+                        },
+                      })}
+                >
+                  <button
+                    type="button"
+                    className="product-hit"
+                    onClick={() => setSelected(product)}
+                    aria-label={`Open details for ${product.name}`}
+                  >
+                    <div className="product-media">
+                      <ProductImage
+                        src={product.image}
+                        alt={product.imageAlt}
+                        width={900}
+                        height={675}
+                      />
+                      {product.badge ? (
+                        <span className="product-badge">{product.badge}</span>
+                      ) : null}
+                    </div>
+                    <div className="product-body">
+                      <h3 className="product-name">{product.name}</h3>
+                      <p className="product-blurb">{product.blurb}</p>
+                    </div>
+                  </button>
                   <div className="product-meta">
                     <span className="product-price">{product.priceLabel}</span>
                     <a
@@ -165,10 +250,10 @@ function App() {
                       View on Amazon
                     </a>
                   </div>
-                </div>
-              </motion.article>
-            ))}
-          </div>
+                </motion.article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section
@@ -192,7 +277,7 @@ function App() {
               {
                 n: '01',
                 title: 'Find a pick',
-                body: 'Filter the edit by kitchen, desk, home, or care — each item earns its slot.',
+                body: 'Search or filter by kitchen, desk, home, or care — each item earns its slot.',
               },
               {
                 n: '02',
@@ -228,18 +313,22 @@ function App() {
               </p>
               <ul className="earn-list">
                 <li>Independent picks, not an endless marketplace scroll.</li>
-                <li>Prices shown here are guides; Amazon always has the live number.</li>
-                <li>As an Amazon Associate, we may earn from qualifying purchases.</li>
+                <li>
+                  Prices shown here are guides; Amazon always has the live
+                  number.
+                </li>
+                <li>
+                  As an Amazon Associate, we may earn from qualifying purchases.
+                </li>
               </ul>
             </motion.div>
 
             <motion.div className="earn-visual" {...motionProps}>
-              <img
+              <ProductImage
                 src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80"
                 alt="Bright kitchen workspace with tools on the counter"
                 width={1200}
                 height={800}
-                loading="lazy"
               />
             </motion.div>
           </div>
@@ -264,6 +353,71 @@ function App() {
           <span>Fulfilled by Amazon · Curated here</span>
         </div>
       </footer>
+
+      <AnimatePresence>
+        {selected ? (
+          <motion.div
+            className="drawer-root"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <button
+              type="button"
+              className="drawer-backdrop"
+              aria-label="Close product details"
+              onClick={() => setSelected(null)}
+            />
+            <motion.aside
+              className="drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-title"
+              initial={reduceMotion ? false : { x: '100%' }}
+              animate={{ x: 0 }}
+              exit={reduceMotion ? undefined : { x: '100%' }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="drawer-media">
+                <ProductImage
+                  src={selected.image}
+                  alt={selected.imageAlt}
+                  width={900}
+                  height={675}
+                />
+              </div>
+              <div className="drawer-body">
+                {selected.badge ? (
+                  <p className="section-kicker">{selected.badge}</p>
+                ) : null}
+                <h2 className="drawer-title" id="drawer-title">
+                  {selected.name}
+                </h2>
+                <p className="drawer-copy">{selected.blurb}</p>
+                <p className="product-price">{selected.priceLabel} on Amazon</p>
+                <div className="drawer-actions">
+                  <a
+                    className="btn btn-primary"
+                    href={amazonProductUrl(selected.asin)}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                  >
+                    Buy on Amazon
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setSelected(null)}
+                  >
+                    Keep browsing
+                  </button>
+                </div>
+              </div>
+            </motion.aside>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   )
 }
